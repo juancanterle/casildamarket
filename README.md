@@ -1,15 +1,28 @@
 # CasildaMarket
 
-Marketplace de compra y venta entre personas. La plataforma cobra un 5% de comisión por cada venta.
+Marketplace de compra y venta entre personas de Casilda y la zona. La plataforma cobra un 5% de comisión por cada venta.
 
-## Ver la página
-Abrí `index.html` en el navegador. No necesita instalar nada.
+- Página: https://casildamarket.vercel.app (Vercel publica `index.html` en cada push a `main`).
+- API: https://casildamarket-api.canterlejuan7.workers.dev (Cloudflare Worker en `worker/`).
+- Base de datos: Cloudflare D1 `casildamarket` (usuarios, publicaciones, fotos, compras y favoritos).
 
-## Publicarla gratis con GitHub Pages
-1. Subí estos archivos a un repositorio nuevo de GitHub.
-2. Entrá a **Settings > Pages**.
-3. En **Source** elegí la rama `main` y la carpeta `/ (root)`, y guardá.
-4. En un par de minutos la página queda en `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/`.
+## Qué funciona
+- Cuentas reales: registro e ingreso, con la contraseña guardada como hash (PBKDF2) y sesiones de 30 días.
+- Publicar con foto, buscar, filtrar, favoritos y quitar publicaciones.
+- Comprar: el artículo queda reservado y comprador y vendedor ven el contacto del otro en "Mi cuenta". El comprador confirma la entrega y cualquiera de los dos puede cancelar.
+- Panel del dueño con ventas, volumen y comisiones. Solo lo ve la cuenta configurada en `ADMIN_EMAIL`.
 
-## Estado
-Es una demo: cuentas, artículos y ventas se guardan solo en el navegador de cada persona y no se cobra dinero real. Para funcionar en serio falta una base de datos compartida y una pasarela de pagos (por ejemplo Mercado Pago).
+## Falta
+- Cobro online con Mercado Pago, con el 5% descontado automáticamente.
+- Email de verificación y "olvidé mi contraseña".
+- Mensajes, calificaciones y reclamos.
+- Términos y condiciones, y política de privacidad.
+
+## Trabajar con la API
+```
+cd worker
+npx wrangler deploy                                  # publica el Worker
+npx wrangler d1 migrations apply casildamarket --remote   # aplica cambios de la base
+npx wrangler secret put ADMIN_EMAIL                  # email de la cuenta dueña
+```
+Para probar la página en tu compu: `python3 -m http.server 8000` y abrí http://localhost:8000.

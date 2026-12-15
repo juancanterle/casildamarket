@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CasildaMarket</title>
 <meta name="claude:search" content="Landing page animada y prototipo de CasildaMarket, un marketplace de compra y venta entre personas de Casilda y la zona, en español. Se puede crear una cuenta, publicar artículos, buscar por categoría y comprar, con una calculadora que muestra la comisión del 5% para la plataforma. Estilo de etiqueta de precio amarilla que se balancea, productos flotando, actividad en vivo y una animación del recorrido del pago, parecido a un sitio de clasificados.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 6h14l10 10-12 12L4 16z' fill='%23151515'/%3E%3Ccircle cx='10' cy='12' r='2.6' fill='%23ffcf33'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -81,7 +82,7 @@ nav .btn.ghost{color:var(--sunInk)}
 .item.new{animation:pop .5s ease-out}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 .fav{position:absolute;top:10px;right:10px;width:42px;height:42px;border-radius:50%;border:2px solid #151515;background:#fff;cursor:pointer;display:grid;place-items:center;z-index:1}
-.fav svg{width:20px;height:20px}
+.thumb .fav svg{width:20px;height:20px}
 .fav[aria-pressed=true] path{fill:#ff5a3c}
 .fav.bump{animation:bump .35s}
 @keyframes bump{50%{transform:scale(1.3)}}
@@ -154,6 +155,15 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 dialog label{font-weight:600;font-size:14px;display:grid;gap:6px}
 .note{font-size:13px;color:var(--soft)}
 .err{color:var(--tom);font-weight:600;font-size:14px;min-height:1em}
+#dMine{width:min(620px,calc(100vw - 32px))}
+.mine{display:grid;gap:10px;max-height:62vh;overflow:auto}
+.mine h4{margin:8px 0 0;font-size:16px}
+.ord{border:2px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px;overflow-wrap:anywhere}
+.ord .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ord .btn{min-height:38px;padding:0 14px;font-size:14px}
+.s-pendiente{color:var(--cob)}.s-cancelada{color:var(--soft)}
+[hidden]{display:none!important}
+.btn:disabled{opacity:.6;cursor:default;transform:none}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:600;z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
 .toast.on{opacity:1}
 @media(max-width:900px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}}
@@ -167,6 +177,7 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:6px}
   <a class="logo" href="#inicio"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6h14l10 10-12 12L4 16z" fill="#151515"/><circle cx="10" cy="12" r="2.6" fill="#ffcf33"/></svg><span>Casilda<span style="font-weight:500">Market</span></span></a>
   <div class="links"><a href="#explorar">Explorar</a><a href="#como">Cómo funciona</a><a href="#comision">Comisión</a><a href="#seguridad">Seguridad</a></div>
   <span id="who"></span>
+  <button class="btn ghost" id="bMine" hidden>Mi cuenta</button>
   <button class="btn ghost" id="bLogin">Ingresar</button>
   <button class="btn" id="bSign">Crear cuenta</button>
 </div></nav>
@@ -203,7 +214,7 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:6px}
 
 <section class="band" id="explorar"><div class="wrap">
   <div class="sec-head">
-    <div><h2>Lo que se está vendiendo</h2><p>Buscá, filtrá por categoría y comprá. Los artículos de ejemplo están marcados; los que publiques vos aparecen primero.</p></div>
+    <div><h2>Lo que se está vendiendo</h2><p>Buscá, filtrá por categoría y comprá. Los más nuevos aparecen primero.</p></div>
     <button class="btn" id="bSell2">Publicar un artículo</button>
   </div>
   <div class="tools"><input id="q" type="search" placeholder="Buscar bicicleta, celular, sillón…" aria-label="Buscar"><select id="sort" aria-label="Ordenar"><option value="new">Más recientes</option><option value="lo">Menor precio</option><option value="hi">Mayor precio</option></select></div>
@@ -248,13 +259,16 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:6px}
     <div><h3>Calificaciones</h3><p>Después de cada operación, comprador y vendedor se califican. La reputación queda a la vista.</p></div>
     <div><h3>Ayuda real</h3><p>Si hay un problema con una compra, abrís un reclamo y una persona del equipo lo revisa.</p></div>
   </div>
+  <div id="ownerPanel" hidden>
   <div class="panel" aria-label="Resumen de la plataforma">
     <div><span>Ventas concretadas</span><b id="kSales">0</b></div>
     <div><span>Volumen vendido</span><b id="kVol">$0</b></div>
     <div><span>Ganancia de la plataforma (5%)</span><b id="kFee" style="color:var(--tom)">$0</b></div>
     <div><span>Artículos publicados</span><b id="kItems">0</b></div>
+    <div><span>Usuarios registrados</span><b id="kUsers">0</b></div>
   </div>
-  <p class="note" style="margin-top:10px">Panel del dueño, con las operaciones hechas en esta demo.</p>
+  <p class="note" style="margin-top:10px">Panel del dueño: solo lo ves vos.</p>
+  </div>
 </div></section>
 
 <section class="band final"><div class="wrap">
@@ -271,11 +285,12 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:6px}
   <h3 id="aTitle">Crear cuenta</h3>
   <label id="lName">Nombre y apellido<input id="aName" autocomplete="name"></label>
   <label>Email<input id="aMail" type="email" autocomplete="email"></label>
+  <label id="lPhone">Teléfono o WhatsApp<input id="aPhone" type="tel" autocomplete="tel" placeholder="3464 123456"></label>
   <label>Contraseña<input id="aPass" type="password" autocomplete="current-password"></label>
   <p class="err" id="aErr"></p>
   <p class="note" id="aSwap"></p>
   <div class="row"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn" id="aGo">Crear cuenta</button></div>
-  <p class="note">Demo: las cuentas se guardan solo en este navegador.</p>
+  <p class="note" id="aPhoneNote">Tu teléfono y email solo los ve la persona con la que concretás una compra o venta. La contraseña necesita al menos 8 caracteres.</p>
 </form></dialog>
 
 <dialog id="dSell"><form id="fSell" novalidate>
@@ -283,20 +298,27 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:6px}
   <label>Título<input id="sTitle" maxlength="60" placeholder="Ej: Bicicleta rodado 29"></label>
   <label>Precio en pesos<input id="sPrice" inputmode="numeric" placeholder="120.000"></label>
   <label>Categoría<select id="sCat"></select></label>
-  <label>Ubicación<input id="sLoc" placeholder="Ej: Córdoba Capital"></label>
+  <label>Ubicación<input id="sLoc" placeholder="Ej: Casilda"></label>
   <label>Descripción<textarea id="sDesc" maxlength="300"></textarea></label>
   <label>Foto (opcional)<input id="sImg" type="file" accept="image/*"></label>
   <p class="note" id="sCalc"></p>
   <p class="err" id="sErr"></p>
-  <div class="row"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn">Publicar</button></div>
+  <div class="row"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn" id="sGo">Publicar</button></div>
 </form></dialog>
 
 <dialog id="dBuy"><form id="fBuy">
   <h3 id="bTitle"></h3>
   <p class="note" id="bMeta"></p>
   <div class="rows" id="bRows"></div>
-  <p class="note">El pago queda retenido hasta que confirmes que lo recibiste.</p>
-  <div class="row"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn">Confirmar compra</button></div>
+  <p class="note">Al confirmar, el artículo queda reservado para vos y te mostramos el contacto del vendedor para coordinar el pago y la entrega. El pago online con Mercado Pago llega pronto.</p>
+  <p class="err" id="bErr"></p>
+  <div class="row"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn" id="bGo">Confirmar compra</button></div>
+</form></dialog>
+
+<dialog id="dMine"><form novalidate onsubmit="return false">
+  <h3>Mi cuenta</h3>
+  <div class="mine" id="mineBody"></div>
+  <div class="row"><button type="button" class="btn" data-close>Cerrar</button></div>
 </form></dialog>
 
 <div class="toast" id="toast"></div>
@@ -304,11 +326,12 @@ dialog label{font-weight:600;font-size:14px;display:grid;gap:6px}
 
 <script>
 {
+const API='https://casildamarket-api.canterlejuan7.workers.dev';
 const FEE=0.05;
 const $=s=>document.querySelector(s);
 const money=n=>'$'+Math.round(n).toLocaleString('es-AR');
 const num=s=>Number(String(s).replace(/[^\d]/g,''))||0;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico={
  tec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>',
  hog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v10H3z"/><path d="M10 21v-6h4v6"/></svg>',
@@ -319,26 +342,27 @@ const ico={
 };
 const cats=[['all','Todo',''],['tec','Tecnología','#bcd3ff'],['hog','Hogar','#ffe08a'],['mod','Moda','#ffc7bd'],['dep','Deportes','#c9f0d4'],['veh','Vehículos','#e3d6ff'],['otr','Otros','#f1ece0']];
 const catOf=id=>cats.find(c=>c[0]===id)||cats[6];
-const seed=[
- {t:'Bicicleta rodado 29, aluminio',p:280000,c:'veh',l:'Casilda',s:'Lucía M.'},
- {t:'iPhone 13 128 GB, batería 88%',p:620000,c:'tec',l:'Chabás',s:'Martín G.'},
- {t:'Sillón de dos cuerpos, pana verde',p:190000,c:'hog',l:'Casilda',s:'Sofía R.'},
- {t:'Campera de cuero talle M',p:85000,c:'mod',l:'Arequito',s:'Julián P.'},
- {t:'Paleta de pádel + bolso',p:60000,c:'dep',l:'Sanford',s:'Camila T.'},
- {t:'Notebook 14" Ryzen 5, 16 GB',p:540000,c:'tec',l:'Rosario',s:'Diego F.'},
- {t:'Mesa de comedor de madera maciza',p:230000,c:'hog',l:'Los Molinos',s:'Valentina S.'},
- {t:'Colección de vinilos de rock nacional',p:120000,c:'otr',l:'Casilda',s:'Nicolás A.'}
-].map((x,i)=>({id:'e'+i,title:x.t,price:x.p,cat:x.c,loc:x.l,seller:x.s,desc:'',img:'',sample:true,sold:false,ts:i}));
-
-let st={users:[],me:null,items:[],sales:[],favs:[]};
-try{const raw=localStorage.getItem('pasamano-v1');if(raw)st=Object.assign(st,JSON.parse(raw))}catch(e){}
-const save=()=>{try{localStorage.setItem('pasamano-v1',JSON.stringify(st))}catch(e){toast('No se pudo guardar en este navegador')}};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tween(el,to,fmt){const from=el._v??0;el._v=to;if(reduce||from===to){el.textContent=fmt(to);return}const t0=performance.now(),d=650;cancelAnimationFrame(el._r);const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-(1-k)**3;el.textContent=fmt(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(step)};el._r=requestAnimationFrame(step)}
-const all=()=>[...st.items,...seed.map(x=>Object.assign({},x,{sold:st.sales.some(s=>s.id===x.id)}))];
-
 let tt;
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+
+/* conexión con la API */
+try{localStorage.removeItem('pasamano-v1')}catch(e){}
+let token='',user=null,items=[],favs=[],loading=true,loadErr='';
+try{token=localStorage.getItem('cm-token')||''}catch(e){}
+function setSession(t,u){token=t;user=u;try{t?localStorage.setItem('cm-token',t):localStorage.removeItem('cm-token')}catch(e){}if(!u)favs=[]}
+async function api(path,opt={}){
+ const h={},hasBody=opt.body!==undefined;if(hasBody)h['content-type']='application/json';if(token)h.authorization='Bearer '+token;
+ let r;try{r=await fetch(API+path,{method:opt.method||(hasBody?'POST':'GET'),headers:h,body:hasBody?JSON.stringify(opt.body):undefined})}catch(e){throw new Error('No hay conexión. Revisá internet y probá de nuevo.')}
+ const d=await r.json().catch(()=>({}));
+ if(r.status===401&&token&&!path.startsWith('/auth')){setSession('',null);render()}
+ if(!r.ok)throw new Error(d.error||'Algo salió mal. Probá de nuevo.');return d}
+async function loadItems(){try{items=await api('/items');loadErr=''}catch(e){loadErr=e.message}loading=false;render()}
+async function loadFavs(){if(!user)return;try{favs=await api('/favorites')}catch(e){}render()}
+async function loadStats(){if(!user?.admin)return;try{const s=await api('/stats');const R0=n=>String(Math.round(n));tween($('#kSales'),s.sales,R0);tween($('#kVol'),s.volume,money);tween($('#kFee'),s.fee,money);tween($('#kItems'),s.items,R0);$('#kUsers').textContent=s.users}catch(e){}}
+async function loadActivity(){let L=[];try{L=await api('/activity')}catch(e){}ticker(L)}
+const refresh=()=>{loadItems();loadActivity();loadStats()};
 
 /* calculadora */
 let payer='seller';
@@ -354,66 +378,94 @@ const heart='<svg viewBox="0 0 24 24" fill="none" stroke="#151515" stroke-width=
 $('#chips').innerHTML=cats.map(c=>`<button class="chip" data-c="${c[0]}" aria-pressed="${c[0]==='all'}">${c[0]==='all'?'':ico[c[0]]}${c[1]}</button>`).join('')+`<button class="chip" data-c="fav" aria-pressed="false">${heart.replace('#151515','currentColor')}Favoritos</button>`;
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('#q').addEventListener('input',()=>render());$('#sort').addEventListener('change',()=>render());
-function card(x){const c=catOf(x.cat);const mine=st.me&&x.sellerMail===st.me;
- const fv=(st.favs||[]).includes(x.id);
- return `<article class="item${x.id===fresh?' new':''}"><div class="thumb" style="background:${c[2]}"><button class="fav" data-fav="${esc(x.id)}" aria-pressed="${fv}" aria-label="Guardar en favoritos">${heart}</button>${x.img?`<img src="${esc(x.img)}" alt="">`:ico[c[0]]||ico.otr}${x.sold?'<span class="sold">Vendido</span>':''}</div>
- <div class="body"><span class="pr">${money(x.price)}</span><strong>${esc(x.title)}</strong><span class="meta">${esc(x.loc||'Sin ubicación')} · ${esc(x.seller)}${x.sample?' · ejemplo':''}</span>
+function card(x){const c=catOf(x.cat);const mine=user&&x.sellerId===user.id;const fv=favs.includes(x.id);
+ return `<article class="item${x.id===fresh?' new':''}"><div class="thumb" style="background:${c[2]}"><button class="fav" data-fav="${esc(x.id)}" aria-pressed="${fv}" aria-label="Guardar en favoritos">${heart}</button>${x.img?`<img src="${esc(API+x.img)}" alt="" loading="lazy">`:ico[c[0]]||ico.otr}${x.sold?'<span class="sold">Vendido</span>':''}</div>
+ <div class="body"><span class="pr">${money(x.price)}</span><strong>${esc(x.title)}</strong><span class="meta">${esc(x.loc||'Sin ubicación')} · ${esc(x.seller)}${mine?' · tu publicación':''}</span>
  ${x.desc?`<span class="meta">${esc(x.desc)}</span>`:''}
  ${x.sold?'<button class="btn ghost" disabled>Vendido</button>':mine?`<button class="btn ghost" data-del="${esc(x.id)}">Quitar publicación</button>`:`<button class="btn" data-buy="${esc(x.id)}">Comprar</button>`}</div></article>`}
-function render(){const q=$('#q').value.trim().toLowerCase();let L=all().filter(x=>(cat==='all'||x.cat===cat||(cat==='fav'&&(st.favs||[]).includes(x.id)))&&(!q||x.title.toLowerCase().includes(q)));
+function render(){const q=$('#q').value.trim().toLowerCase();let L=items.filter(x=>(cat==='all'||x.cat===cat||(cat==='fav'&&favs.includes(x.id)))&&(!q||x.title.toLowerCase().includes(q)));
  const s=$('#sort').value;if(s==='lo')L.sort((a,b)=>a.price-b.price);else if(s==='hi')L.sort((a,b)=>b.price-a.price);
- $('#grid').innerHTML=L.length?L.map(card).join(''):(cat==='fav'?'<div class="empty">Todavía no guardaste favoritos. Tocá el corazón de un artículo.</div>':'<div class="empty">No hay artículos con ese filtro. Probá otra categoría o publicá el primero.</div>');
- const vol=st.sales.reduce((a,s)=>a+s.price,0),R0=n=>String(Math.round(n));tween($('#kSales'),st.sales.length,R0);tween($('#kVol'),vol,money);tween($('#kFee'),st.sales.reduce((a,s)=>a+s.fee,0),money);tween($('#kItems'),all().length,R0);fresh=null;ticker();
- const u=st.users.find(u=>u.mail===st.me);$('#who').textContent=u?'Hola, '+u.name.split(' ')[0]:'';$('#bLogin').textContent=u?'Salir':'Ingresar';$('#bSign').hidden=!!u}
+ $('#grid').innerHTML=loading?'<div class="empty">Cargando artículos…</div>':loadErr?`<div class="empty">${esc(loadErr)} <button class="btn ghost" id="retry">Reintentar</button></div>`:L.length?L.map(card).join(''):(cat==='fav'?'<div class="empty">Todavía no guardaste favoritos. Tocá el corazón de un artículo.</div>':items.length?'<div class="empty">No hay artículos con ese filtro. Probá otra categoría.</div>':'<div class="empty">Todavía no hay artículos publicados. ¡Publicá el primero!</div>');
+ fresh=null;
+ $('#who').textContent=user?'Hola, '+user.name.split(' ')[0]:'';$('#bLogin').textContent=user?'Salir':'Ingresar';$('#bSign').hidden=!!user;$('#bMine').hidden=!user;$('#ownerPanel').hidden=!user?.admin}
+$('#grid').addEventListener('click',e=>{if(e.target.id==='retry'){loading=true;render();loadItems()}});
 
 /* cuentas */
 let mode='sign',after=null;
-function openAuth(m,next){mode=m;after=next||null;const s=m==='sign';$('#aTitle').textContent=s?'Crear cuenta':'Ingresar';$('#aGo').textContent=s?'Crear cuenta':'Ingresar';$('#lName').hidden=!s;$('#aErr').textContent='';
+function openAuth(m,next){mode=m;after=next||null;const s=m==='sign';$('#aTitle').textContent=s?'Crear cuenta':'Ingresar';$('#aGo').textContent=s?'Crear cuenta':'Ingresar';$('#lName').hidden=!s;$('#lPhone').hidden=!s;$('#aPhoneNote').hidden=!s;$('#aPass').autocomplete=s?'new-password':'current-password';$('#aErr').textContent='';
  $('#aSwap').innerHTML=s?'¿Ya tenés cuenta? <a href="#" id="sw">Ingresá</a>':'¿Primera vez? <a href="#" id="sw">Creá tu cuenta</a>';$('#dAuth').showModal()}
 $('#aSwap').addEventListener('click',e=>{if(e.target.id==='sw'){e.preventDefault();openAuth(mode==='sign'?'login':'sign',after)}});
-$('#fAuth').addEventListener('submit',e=>{e.preventDefault();const name=$('#aName').value.trim(),mail=$('#aMail').value.trim().toLowerCase(),pass=$('#aPass').value;
- if(!/^\S+@\S+\.\S+$/.test(mail))return $('#aErr').textContent='Revisá el email.';if(pass.length<6)return $('#aErr').textContent='La contraseña necesita al menos 6 caracteres.';
- if(mode==='sign'){if(name.length<2)return $('#aErr').textContent='Poné tu nombre.';if(st.users.some(u=>u.mail===mail))return $('#aErr').textContent='Ese email ya tiene cuenta. Ingresá.';st.users.push({name,mail,pass:btoa(unescape(encodeURIComponent(pass)))})}
- else{const u=st.users.find(u=>u.mail===mail);if(!u||u.pass!==btoa(unescape(encodeURIComponent(pass))))return $('#aErr').textContent='Email o contraseña incorrectos.'}
- st.me=mail;save();$('#dAuth').close();e.target.reset();toast(mode==='sign'?'¡Cuenta creada! Ya podés comprar y vender.':'Hola de nuevo');render();if(after)after()});
-$('#bSign').addEventListener('click',()=>openAuth('sign'));$('#bSign2').addEventListener('click',()=>st.me?openSell():openAuth('sign'));
-$('#bLogin').addEventListener('click',()=>{if(st.me){st.me=null;save();render();toast('Sesión cerrada')}else openAuth('login')});
-const need=fn=>()=>st.me?fn():openAuth('sign',fn);
+$('#fAuth').addEventListener('submit',async e=>{e.preventDefault();const go=$('#aGo');if(go.disabled)return;
+ const body={email:$('#aMail').value.trim(),password:$('#aPass').value};if(mode==='sign'){body.name=$('#aName').value.trim();body.phone=$('#aPhone').value.trim()}
+ go.disabled=true;$('#aErr').textContent='';
+ try{const r=await api(mode==='sign'?'/auth/signup':'/auth/login',{body});setSession(r.token,r.user);$('#dAuth').close();e.target.reset();toast(mode==='sign'?'¡Cuenta creada! Ya podés comprar y vender.':'Hola de nuevo, '+r.user.name.split(' ')[0]);render();loadFavs();loadStats();if(after)after()}
+ catch(err){$('#aErr').textContent=err.message}finally{go.disabled=false}});
+$('#bSign').addEventListener('click',()=>openAuth('sign'));$('#bSign2').addEventListener('click',()=>user?openSell():openAuth('sign'));
+$('#bLogin').addEventListener('click',async()=>{if(user){api('/auth/logout',{body:{}}).catch(()=>{});setSession('',null);render();toast('Sesión cerrada')}else openAuth('login')});
+const need=fn=>()=>user?fn():openAuth('sign',fn);
 
 /* publicar */
 $('#sCat').innerHTML=cats.slice(1).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
-let img='';
-function openSell(){img='';$('#fSell').reset();$('#sErr').textContent='';$('#sCalc').textContent='';$('#dSell').showModal()}
+let imgP=Promise.resolve('');
+function openSell(){imgP=Promise.resolve('');$('#fSell').reset();$('#sErr').textContent='';$('#sCalc').textContent='';$('#dSell').showModal()}
 $('#bSell').addEventListener('click',need(openSell));$('#bSell2').addEventListener('click',need(openSell));
 $('#sPrice').addEventListener('input',e=>{const n=num(e.target.value);e.target.value=n?n.toLocaleString('es-AR'):'';$('#sCalc').textContent=n?`Si se vende, recibís ${money(n*(1-FEE))} (comisión ${money(n*FEE)}).`:''});
-$('#sImg').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/im.width);const cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);img=cv.toDataURL('image/jpeg',.75)};im.src=r.result};r.readAsDataURL(f)});
-$('#fSell').addEventListener('submit',e=>{e.preventDefault();const t=$('#sTitle').value.trim(),p=num($('#sPrice').value);if(t.length<3)return $('#sErr').textContent='Poné un título.';if(!p)return $('#sErr').textContent='Poné un precio.';
- const u=st.users.find(u=>u.mail===st.me);st.items.unshift({id:'u'+Date.now(),title:t,price:p,cat:$('#sCat').value,loc:$('#sLoc').value.trim(),desc:$('#sDesc').value.trim(),img,seller:u.name,sellerMail:u.mail,sold:false,ts:Date.now()});
- fresh=st.items[0].id;save();$('#dSell').close();cat='all';document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c==='all'));render();toast('¡Publicado!');$('#explorar').scrollIntoView()});
+$('#sImg').addEventListener('change',e=>{const f=e.target.files[0];if(!f){imgP=Promise.resolve('');return}
+ imgP=new Promise(res=>{const r=new FileReader();r.onerror=()=>res('');r.onload=()=>{const im=new Image();im.onerror=()=>res('');im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.78))};im.src=r.result};r.readAsDataURL(f)})});
+$('#fSell').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#sGo');if(btn.disabled)return;const t=$('#sTitle').value.trim(),p=num($('#sPrice').value);
+ if(t.length<3)return $('#sErr').textContent='Poné un título.';if(!p)return $('#sErr').textContent='Poné un precio.';
+ btn.disabled=true;btn.textContent='Publicando…';$('#sErr').textContent='';
+ try{const image=await imgP;const r=await api('/items',{body:{title:t,price:p,cat:$('#sCat').value,loc:$('#sLoc').value.trim(),desc:$('#sDesc').value.trim(),image:image||undefined}});
+  fresh=r.id;$('#dSell').close();cat='all';document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c==='all'));await loadItems();fresh=null;toast('¡Publicado!');$('#explorar').scrollIntoView();loadActivity();loadStats()}
+ catch(err){$('#sErr').textContent=err.message}finally{btn.disabled=false;btn.textContent='Publicar'}});
 
-/* comprar */
+/* comprar, favoritos, quitar */
 let cur=null;
-$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-buy]'),d=e.target.closest('[data-del]'),f=e.target.closest('[data-fav]');
- if(f){st.favs=st.favs||[];const id=f.dataset.fav,on=!st.favs.includes(id);st.favs=on?[...st.favs,id]:st.favs.filter(x=>x!==id);save();f.setAttribute('aria-pressed',on);f.classList.remove('bump');void f.offsetWidth;f.classList.add('bump');if(cat==='fav')render();toast(on?'Guardado en favoritos':'Quitado de favoritos');return}
- if(d){st.items=st.items.filter(x=>x.id!==d.dataset.del);save();render();toast('Publicación quitada');return}
- if(!b)return;const go=()=>{cur=all().find(x=>x.id===b.dataset.buy);if(!cur||cur.sold)return;const r=split(cur.price,'seller');
-  $('#bTitle').textContent=cur.title;$('#bMeta').textContent=`Vende ${cur.seller}${cur.loc?' en '+cur.loc:''}`;
-  $('#bRows').innerHTML=`<div><span>Precio</span><b>${money(cur.price)}</b></div><div><span>Vos pagás</span><b>${money(r.buy)}</b></div><div><span>El vendedor recibe</span><b>${money(r.sel)}</b></div><div><span>Comisión CasildaMarket (5%)</span><b>${money(r.fee)}</b></div>`;$('#dBuy').showModal()};
- st.me?go():openAuth('sign',go)});
-$('#fBuy').addEventListener('submit',e=>{e.preventDefault();if(!cur)return;st.sales.push({id:cur.id,price:cur.price,fee:cur.price*FEE,buyer:st.me,ts:Date.now()});const it=st.items.find(x=>x.id===cur.id);if(it)it.sold=true;save();$('#dBuy').close();render();confetti();const k=$('#kFee');k.classList.remove('pulse');void k.offsetWidth;k.classList.add('pulse');toast('¡Compra confirmada! Te avisamos cuando el vendedor despache.')});
+$('#grid').addEventListener('click',async e=>{const b=e.target.closest('[data-buy]'),d=e.target.closest('[data-del]'),f=e.target.closest('[data-fav]');
+ if(f){const id=f.dataset.fav;const tog=async()=>{const on=!favs.includes(id);favs=on?[...favs,id]:favs.filter(x=>x!==id);const el=document.querySelector(`[data-fav="${CSS.escape(id)}"]`);if(el){el.setAttribute('aria-pressed',on);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}if(cat==='fav')render();
+   try{await api('/favorites/'+encodeURIComponent(id),{body:{}});toast(on?'Guardado en favoritos':'Quitado de favoritos')}catch(err){favs=on?favs.filter(x=>x!==id):[...favs,id];render();toast(err.message)}};
+  user?tog():openAuth('sign',()=>{loadFavs().then(()=>{if(!favs.includes(id))tog()})});return}
+ if(d){if(!confirm('¿Quitar esta publicación?'))return;try{await api('/items/'+encodeURIComponent(d.dataset.del),{method:'DELETE'});toast('Publicación quitada');loadItems();loadStats()}catch(err){toast(err.message)}return}
+ if(!b)return;const go=()=>{cur=items.find(x=>x.id===b.dataset.buy);if(!cur||cur.sold)return;if(user&&cur.sellerId===user.id)return toast('Es tu propia publicación.');
+  $('#bTitle').textContent=cur.title;$('#bMeta').textContent=`Vende ${cur.seller}${cur.loc?' en '+cur.loc:''}`;$('#bErr').textContent='';
+  $('#bRows').innerHTML=`<div class="big"><span>Precio</span><b>${money(cur.price)}</b></div>`;$('#dBuy').showModal()};
+ user?go():openAuth('sign',go)});
+$('#fBuy').addEventListener('submit',async e=>{e.preventDefault();if(!cur)return;const btn=$('#bGo');if(btn.disabled)return;btn.disabled=true;$('#bErr').textContent='';
+ try{await api('/items/'+encodeURIComponent(cur.id)+'/buy',{body:{}});$('#dBuy').close();confetti();toast('¡Listo! El artículo es tuyo. Coordiná con el vendedor.');loadItems();loadActivity();loadStats();openMine()}
+ catch(err){$('#bErr').textContent=err.message;loadItems()}finally{btn.disabled=false}});
+
+/* mi cuenta */
+const stLabel={pendiente:'Pendiente de entrega',entregada:'Entregada',cancelada:'Cancelada'};
+const contact=o=>`<span>${esc(o.name)} · <a href="tel:${esc(o.phone.replace(/[^\d+]/g,''))}">${esc(o.phone)}</a> · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a></span>`;
+function ord(o,side){return `<div class="ord"><strong>${esc(o.title)}</strong><span>${money(o.price)} · <b class="s-${o.status}">${stLabel[o.status]}</b></span><span class="note">${side==='buy'?'Vendedor':'Comprador'}:</span>${contact(o)}
+ ${o.status==='pendiente'?`<div class="acts">${side==='buy'?`<button type="button" class="btn" data-recv="${o.id}">Ya lo recibí</button>`:''}<button type="button" class="btn ghost" data-cancel="${o.id}">${side==='buy'?'Cancelar compra':'Cancelar venta'}</button></div>`:''}</div>`}
+async function openMine(){const box=$('#mineBody');box.innerHTML='<p class="note">Cargando…</p>';if(!$('#dMine').open)$('#dMine').showModal();
+ try{const r=await api('/me/orders');
+  box.innerHTML=`<h4>Mis compras</h4>${r.bought.length?r.bought.map(o=>ord(o,'buy')).join(''):'<p class="note">Todavía no compraste nada.</p>'}
+  <h4>Mis ventas</h4>${r.sold.length?r.sold.map(o=>ord(o,'sell')).join(''):'<p class="note">Todavía no vendiste nada.</p>'}
+  <h4>Mis publicaciones</h4>${r.items.length?r.items.map(i=>`<div class="ord"><strong>${esc(i.title)}</strong><span>${money(i.price)} · ${i.status==='sold'?'Vendido':'Publicado'}</span></div>`).join(''):'<p class="note">No tenés publicaciones.</p>'}`}
+ catch(err){box.innerHTML=`<p class="err">${esc(err.message)}</p>`}}
+$('#bMine').addEventListener('click',openMine);
+$('#mineBody').addEventListener('click',async e=>{const r=e.target.closest('[data-recv]'),c=e.target.closest('[data-cancel]');if(!r&&!c)return;
+ if(c&&!confirm('¿Cancelar esta operación? El artículo vuelve a quedar publicado.'))return;
+ try{await api(`/orders/${(r||c).dataset[r?'recv':'cancel']}/${r?'received':'cancel'}`,{body:{}});toast(r?'¡Gracias por confirmar!':'Operación cancelada');openMine();loadItems();loadActivity();loadStats()}catch(err){toast(err.message)}});
 
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+
 /* actividad, confeti, inclinación */
-function ticker(){const ex=[['Lucía','Casilda','publicó','una bicicleta rodado 29'],['Martín','Chabás','vendió','un iPhone 13'],['Sofía','Casilda','compró','una lámpara de pie'],['Julián','Arequito','publicó','una campera de cuero'],['Camila','Sanford','vendió','una paleta de pádel'],['Diego','Los Molinos','compró','una silla gamer']];
- const mine=st.sales.slice(-3).map(s=>{const it=all().find(x=>x.id===s.id);return it?`Se vendió ${it.title} por ${money(it.price)}`:''}).filter(Boolean);
- const L=[...mine,...ex.map(a=>`${a[0]} de ${a[1]} ${a[2]} ${a[3]}`)].map(t=>`<span>${esc(t)}</span>`).join('');$('#run').innerHTML='<span>Actividad de ejemplo</span>'+L+'<span>Actividad de ejemplo</span>'+L}
+function ticker(real){const ex=[['Lucía','Casilda','publicó','una bicicleta rodado 29'],['Martín','Chabás','vendió','un iPhone 13'],['Sofía','Casilda','compró','una lámpara de pie'],['Julián','Arequito','publicó','una campera de cuero'],['Camila','Sanford','vendió','una paleta de pádel'],['Diego','Los Molinos','compró','una silla gamer']];
+ const L=real.length?real.map(a=>(a.kind==='sold'?'Se vendió ':'Nueva publicación: ')+a.title+(a.loc?' en '+a.loc:'')):['Actividad de ejemplo',...ex.map(a=>`${a[0]} de ${a[1]} ${a[2]} ${a[3]}`)];
+ while(L.length<6)L.push(...L);const h=L.map(t=>`<span>${esc(t)}</span>`).join('');$('#run').innerHTML=h+h}
 const cv=$('#fx'),cx=cv.getContext('2d');let parts=[];
 function confetti(){if(reduce)return;cv.width=innerWidth;cv.height=innerHeight;const cols=['#ffcf33','#2541e8','#ff5a3c','#151515','#c9f0d4'];for(let i=0;i<140;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*16,vy:-(Math.random()*14+4),r:Math.random()*6+4,c:cols[i%5],a:Math.random()*6,life:0});if(parts.length===140)requestAnimationFrame(tick)}
 function tick(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.2;p.life++;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});parts=parts.filter(p=>p.y<cv.height+20&&p.life<200);if(parts.length)requestAnimationFrame(tick);else cx.clearRect(0,0,cv.width,cv.height)}
 const tag=$('#tag');
 $('#stage').addEventListener('pointermove',e=>{if(reduce||e.pointerType!=='mouse')return;const b=e.currentTarget.getBoundingClientRect();const x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;tag.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*8}deg)`});
 $('#stage').addEventListener('pointerleave',()=>{tag.style.transform=''});
-calc();render();
+
+/* inicio */
+calc();ticker([]);render();
+(async()=>{if(token){try{user=await api('/me')}catch(e){setSession('',null)}}render();refresh();loadFavs()})();
 }
 </script>
 </body>
