@@ -7,7 +7,6 @@ import { initAuth } from './auth.js';
 import { initSell } from './sell.js';
 import { initBuy } from './buy.js';
 import { initAccount } from './account.js';
-import { initPanel } from './panel.js';
 import { initEffects } from './effects.js';
 
 initCalculator();
@@ -17,7 +16,6 @@ initListing();
 initSell();
 initBuy();
 initAccount();
-initPanel();
 
 // Los botones "Cancelar" / "Cerrar" de cualquier ventana.
 $$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));

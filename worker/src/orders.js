@@ -37,7 +37,7 @@ export async function myOrders(req, env) {
     q('buyer'),
     q('seller'),
     env.DB.prepare(
-      "SELECT id, title, price, status FROM items WHERE seller_id = ? AND status <> 'deleted' ORDER BY created_at DESC",
+      "SELECT id, title, price, status, created_at FROM items WHERE seller_id = ? AND status <> 'deleted' ORDER BY created_at DESC",
     )
       .bind(u.id)
       .all(),

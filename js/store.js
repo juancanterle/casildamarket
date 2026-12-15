@@ -39,6 +39,12 @@ export function setSession(newToken, user) {
   emit('change');
 }
 
+// Actualiza los datos del usuario (por ejemplo, después de editar su perfil).
+export function updateUser(user) {
+  state.user = { ...state.user, ...user };
+  emit('change');
+}
+
 // Llama a la API. Si hay body se manda como POST salvo que se indique otro método.
 export async function api(path, { method, body } = {}) {
   const headers = {};

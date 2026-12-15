@@ -17,10 +17,10 @@
   --card: light-dark(#ffffff, #1b1b1b);
   --tint: light-dark(#f6f4ee, #1a1a1a);
 }
-:root[data-theme="light"] {
+:root[data-theme='light'] {
   color-scheme: light;
 }
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   color-scheme: dark;
 }
 * {
@@ -211,7 +211,7 @@ nav .btn.ghost {
   animation: swing 5.5s ease-in-out infinite;
 }
 .tagwrap::before {
-  content: "";
+  content: '';
   position: absolute;
   left: 50%;
   top: -44px;
@@ -244,7 +244,7 @@ nav .btn.ghost {
   transition: transform 0.25s ease-out;
 }
 .tag::before {
-  content: "";
+  content: '';
   position: absolute;
   left: 50%;
   top: 12px;
@@ -318,7 +318,7 @@ nav .btn.ghost {
   animation: run 45s linear infinite;
 }
 .ticker .run span::before {
-  content: "";
+  content: '';
   display: inline-block;
   width: 8px;
   height: 8px;
@@ -490,7 +490,7 @@ nav .btn.ghost {
   width: 20px;
   height: 20px;
 }
-.fav[aria-pressed="true"] path {
+.fav[aria-pressed='true'] path {
   fill: #ff5a3c;
 }
 .fav.bump {
@@ -562,7 +562,7 @@ nav .btn.ghost {
   cursor: pointer;
   padding: 0 12px;
 }
-.payer button[aria-pressed="true"] {
+.payer button[aria-pressed='true'] {
   background: #151515;
   color: #ffcf33;
 }
@@ -665,7 +665,7 @@ textarea {
   width: 18px;
   height: 18px;
 }
-.chip[aria-pressed="true"] {
+.chip[aria-pressed='true'] {
   background: var(--ink);
   color: var(--bg);
   border-color: var(--ink);
@@ -908,18 +908,146 @@ dialog label {
   font-size: 14px;
   min-height: 1em;
 }
+/* Mi cuenta */
 #dMine {
-  width: min(620px, calc(100vw - 32px));
+  width: min(780px, calc(100vw - 24px));
 }
-.mine {
+.acc {
   display: grid;
-  gap: 10px;
-  max-height: 62vh;
-  overflow: auto;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  max-height: min(88vh, 860px);
 }
-.mine h4 {
-  margin: 8px 0 0;
-  font-size: 16px;
+.acc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+  padding: 22px 24px 12px;
+}
+.x {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 0 20px;
+  border-bottom: 2px solid var(--line);
+}
+.tabs button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 10px;
+  margin-bottom: -2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--soft);
+  font:
+    600 15px Archivo,
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tabs button[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.tabs button:focus-visible,
+.x:focus-visible {
+  outline: 3px solid var(--cob);
+  outline-offset: -3px;
+}
+.tabs i {
+  font-style: normal;
+  background: var(--tom);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 12px;
+  padding: 1px 7px;
+}
+.acc-body {
+  overflow: auto;
+  padding: 20px 24px 24px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.acc-body h4 {
+  margin: 6px 0 0;
+  font-size: 17px;
+}
+#dMine .acc-form {
+  padding: 0 0 20px;
+  border-bottom: 1px dashed var(--line);
+}
+.acc-body .empty {
+  padding: 28px 20px;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.kpi {
+  background: var(--tint);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.kpi span {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+}
+.kpi b {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.kpi b.accent {
+  color: var(--tom);
+}
+.ord-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.when {
+  color: var(--soft);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.s-entregada {
+  color: light-dark(#1a7f45, #5fd08f);
+}
+.ops th,
+.ops td {
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  text-align: left;
+}
+#dMine input:disabled {
+  background: var(--tint);
+  color: var(--soft);
+}
+.ops td.t {
+  white-space: normal;
+  min-width: 10em;
+}
+.ops td.c {
+  color: var(--tom);
 }
 .ord {
   border: 2px solid var(--line);

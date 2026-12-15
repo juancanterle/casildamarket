@@ -28,7 +28,7 @@ async function currentUser(req, env) {
   const token = h.startsWith('Bearer ') ? h.slice(7) : '';
   if (!token) return null;
   return env.DB.prepare(
-    `SELECT u.id, u.name, u.email, u.phone FROM sessions s JOIN users u ON u.id = s.user_id
+    `SELECT u.id, u.name, u.email, u.phone, u.created_at, s.token_hash FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND s.expires_at > ?`,
   )
     .bind(await sha256(token), now())
@@ -63,7 +63,53 @@ async function newSession(env, userId) {
   return token;
 }
 
-export const me = (u, env) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, admin: isAdmin(u, env) });
+export const me = (u, env) => ({
+  id: u.id,
+  name: u.name,
+  email: u.email,
+  phone: u.phone,
+  since: u.created_at,
+  admin: isAdmin(u, env),
+});
+
+const checkPhone = v => {
+  const phone = str(v, 'tu teléfono', 6, 30);
+  if ((phone.match(/\d/g) || []).length < 6) fail('Revisá el teléfono.');
+  return phone;
+};
+
+const checkPassword = v => {
+  const password = typeof v === 'string' ? v : '';
+  if (password.length < 8) fail('La contraseña necesita al menos 8 caracteres.');
+  if (password.length > 128) fail('La contraseña es demasiado larga.');
+  return password;
+};
+
+// Cambiar nombre y teléfono. El email no se cambia (identifica la cuenta).
+export async function updateProfile(req, env) {
+  const u = await requireUser(req, env);
+  const b = await readJson(req);
+  const name = str(b.name, 'tu nombre', 2, 60);
+  const phone = checkPhone(b.phone);
+  await env.DB.prepare('UPDATE users SET name = ?, phone = ? WHERE id = ?').bind(name, phone, u.id).run();
+  return me({ ...u, name, phone }, env);
+}
+
+// Cambiar la contraseña: pide la actual y cierra las demás sesiones abiertas.
+export async function changePassword(req, env) {
+  await limit(req, env, 'auth');
+  const u = await requireUser(req, env);
+  const b = await readJson(req);
+  const row = await env.DB.prepare('SELECT pass_hash, pass_salt FROM users WHERE id = ?').bind(u.id).first();
+  const { hash: current } = await hashPassword(String(b.current || ''), row.pass_salt);
+  if (!sameHex(current, row.pass_hash)) fail('La contraseña actual no es correcta.', 403);
+  const { hash, salt } = await hashPassword(checkPassword(b.next));
+  await env.DB.batch([
+    env.DB.prepare('UPDATE users SET pass_hash = ?, pass_salt = ? WHERE id = ?').bind(hash, salt, u.id),
+    env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?').bind(u.id, u.token_hash),
+  ]);
+  return { ok: true };
+}
 
 export async function signup(req, env) {
   await limit(req, env, 'auth');
@@ -71,19 +117,16 @@ export async function signup(req, env) {
   const name = str(b.name, 'tu nombre', 2, 60);
   const email = str(b.email, 'el email', 3, 120).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail('Revisá el email.');
-  const phone = str(b.phone, 'tu teléfono', 6, 30);
-  if ((phone.match(/\d/g) || []).length < 6) fail('Revisá el teléfono.');
-  const password = typeof b.password === 'string' ? b.password : '';
-  if (password.length < 8) fail('La contraseña necesita al menos 8 caracteres.');
-  if (password.length > 128) fail('La contraseña es demasiado larga.');
+  const phone = checkPhone(b.phone);
+  const password = checkPassword(b.password);
   if (await env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(email).first())
     fail('Ese email ya tiene cuenta. Ingresá.', 409);
   const { hash, salt } = await hashPassword(password);
-  const u = { id: newId(), name, email, phone };
+  const u = { id: newId(), name, email, phone, created_at: now() };
   await env.DB.prepare(
     'INSERT INTO users (id, name, email, phone, pass_hash, pass_salt, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
   )
-    .bind(u.id, name, email, phone, hash, salt, now())
+    .bind(u.id, name, email, phone, hash, salt, u.created_at)
     .run();
   return { token: await newSession(env, u.id), user: me(u, env) };
 }

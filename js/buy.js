@@ -34,7 +34,7 @@ async function submit(e) {
     confetti();
     toast('¡Listo! El artículo es tuyo. Coordiná con el vendedor.');
     refresh();
-    openAccount();
+    openAccount('compras');
   } catch (err) {
     $('#bErr').textContent = err.message;
     refresh();

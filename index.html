@@ -97,16 +97,6 @@
     <div><h3>Calificaciones</h3><p>Después de cada operación, comprador y vendedor se califican. La reputación queda a la vista.</p></div>
     <div><h3>Ayuda real</h3><p>Si hay un problema con una compra, abrís un reclamo y una persona del equipo lo revisa.</p></div>
   </div>
-  <div id="ownerPanel" hidden>
-  <div class="panel" aria-label="Resumen de la plataforma">
-    <div><span>Ventas concretadas</span><b id="kSales">0</b></div>
-    <div><span>Volumen vendido</span><b id="kVol">$0</b></div>
-    <div><span>Ganancia de la plataforma (5%)</span><b id="kFee" style="color:var(--tom)">$0</b></div>
-    <div><span>Artículos publicados</span><b id="kItems">0</b></div>
-    <div><span>Usuarios registrados</span><b id="kUsers">0</b></div>
-  </div>
-  <p class="note" style="margin-top:10px">Panel del dueño: solo lo ves vos.</p>
-  </div>
 </div></section>
 
 <section class="band final"><div class="wrap">
@@ -153,11 +143,14 @@
   <div class="row"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn" id="bGo">Confirmar compra</button></div>
 </form></dialog>
 
-<dialog id="dMine"><form novalidate onsubmit="return false">
-  <h3>Mi cuenta</h3>
-  <div class="mine" id="mineBody"></div>
-  <div class="row"><button type="button" class="btn" data-close>Cerrar</button></div>
-</form></dialog>
+<dialog id="dMine" aria-labelledby="accTitle"><div class="acc">
+  <div class="acc-head">
+    <div><h3 id="accTitle">Mi cuenta</h3><p class="note" id="accSub"></p></div>
+    <button type="button" class="x" data-close aria-label="Cerrar">&times;</button>
+  </div>
+  <div class="tabs" role="tablist" id="accTabs"></div>
+  <div class="acc-body" id="mineBody" role="tabpanel"></div>
+</div></dialog>
 
 <div class="toast" id="toast"></div>
 <canvas id="fx" aria-hidden="true"></canvas>

@@ -1,6 +1,6 @@
 // API de CasildaMarket: cuentas, publicaciones, compras y favoritos sobre Cloudflare D1.
 import { HttpError, fail, cors, jsonResponse } from './http.js';
-import { signup, login, logout, me, requireUser } from './auth.js';
+import { signup, login, logout, me, requireUser, updateProfile, changePassword } from './auth.js';
 import { listItems, createItem, deleteItem, image } from './items.js';
 import { buy, myOrders, setOrder } from './orders.js';
 import { favorites, toggleFavorite } from './favorites.js';
@@ -19,6 +19,8 @@ async function route(req, env) {
   if (is('POST', 'auth', 'logout')) return logout(req, env);
   if (is('GET', 'me')) return me(await requireUser(req, env), env);
   if (is('GET', 'me', 'orders')) return myOrders(req, env);
+  if (is('POST', 'me')) return updateProfile(req, env);
+  if (is('POST', 'me', 'password')) return changePassword(req, env);
   if (is('GET', 'items')) return listItems(env);
   if (is('POST', 'items')) return createItem(req, env);
   if (is('DELETE', 'items', '*')) return deleteItem(req, env, p[1]);
