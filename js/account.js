@@ -1,4 +1,4 @@
-// "Mi cuenta": mis datos, compras, ventas, publicaciones y (para el dueño) el panel.
+// "Mi cuenta": mis datos, compras, ventas y publicaciones. El panel del dueño está en /admin.
 import { $, money, escapeHtml as esc, toast } from './utils.js';
 import { FEE } from './config.js';
 import { state, api, refresh, setSession, updateUser } from './store.js';
@@ -10,12 +10,10 @@ const TABS = [
   { id: 'compras', name: 'Mis compras' },
   { id: 'ventas', name: 'Mis ventas' },
   { id: 'publicaciones', name: 'Mis publicaciones' },
-  { id: 'panel', name: 'Panel del dueño', admin: true },
 ];
 
 let tab = 'datos';
 let data = null; // { bought, sold, items }
-let stats = null;
 
 const date = ts => new Date(ts).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
 const shortDate = ts => new Date(ts).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
@@ -116,38 +114,11 @@ function publicacionesView() {
       .join('')}`;
 }
 
-function panelView() {
-  if (!stats) return '<p class="note">Cargando…</p>';
-  const s = stats;
-  const rows = s.recent
-    .map(
-      o => `<tr><td>${shortDate(o.created_at)}</td><td class="t">${esc(o.title)}</td><td>${esc(o.seller)} → ${esc(o.buyer)}</td>
-        <td>${money(o.price)}</td><td class="c">${money(o.fee)}</td><td>${STATUS[o.status]}</td></tr>`,
-    )
-    .join('');
-  return `<div class="kpis">
-      ${stat('Ventas concretadas', s.sales)}
-      ${stat('Volumen vendido', money(s.volume))}
-      ${stat(`Tu ganancia (${FEE * 100}%)`, money(s.fee), true)}
-      ${stat('Artículos publicados', s.items)}
-      ${stat('Usuarios registrados', s.users)}
-    </div>
-    <p class="note">Operaciones: ${s.pending} pendientes de entrega · ${s.delivered} entregadas · ${s.cancelled} canceladas.
-      Mientras no esté Mercado Pago, la comisión se calcula pero no se cobra sola.</p>
-    <h4>Últimas operaciones</h4>
-    ${
-      rows
-        ? `<div class="tbl"><table class="ops"><thead><tr><th>Fecha</th><th>Artículo</th><th>Vendedor → comprador</th><th>Precio</th><th>Comisión</th><th>Estado</th></tr></thead><tbody>${rows}</tbody></table></div>`
-        : empty('Todavía no hubo operaciones.')
-    }`;
-}
-
 const VIEWS = {
   datos: datosView,
   compras: comprasView,
   ventas: ventasView,
   publicaciones: publicacionesView,
-  panel: panelView,
 };
 
 /* ---------- dibujo y carga ---------- */
@@ -166,13 +137,11 @@ function render() {
   if (!u) return $('#dMine').close();
   $('#accSub').textContent = `${u.name} · ${u.email}`;
   const n = counts();
-  $('#accTabs').innerHTML = TABS.filter(t => !t.admin || u.admin)
-    .map(
-      t =>
-        `<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === tab}">${t.name}${n[t.id] ? `<i>${n[t.id]}</i>` : ''}</button>`,
-    )
-    .join('');
-  const needsData = tab !== 'datos' && tab !== 'panel' && !data;
+  $('#accTabs').innerHTML = TABS.map(
+    t =>
+      `<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === tab}">${t.name}${n[t.id] ? `<i>${n[t.id]}</i>` : ''}</button>`,
+  ).join('');
+  const needsData = tab !== 'datos' && !data;
   $('#mineBody').innerHTML = needsData ? '<p class="note">Cargando…</p>' : VIEWS[tab]();
 }
 
@@ -183,17 +152,12 @@ async function load() {
     $('#mineBody').innerHTML = `<p class="err">${esc(err.message)}</p>`;
     return;
   }
-  if (state.user?.admin) {
-    try {
-      stats = await api('/stats');
-    } catch {}
-  }
   if ($('#dMine').open) render();
 }
 
 export function openAccount(startTab = 'datos') {
   if (!state.user) return;
-  tab = startTab === 'panel' && !state.user.admin ? 'datos' : startTab;
+  tab = startTab;
   render();
   if (!$('#dMine').open) $('#dMine').showModal();
   load();
@@ -281,8 +245,5 @@ export function initAccount() {
   $('#accTabs').addEventListener('click', onClick);
   $('#mineBody').addEventListener('click', onClick);
   $('#mineBody').addEventListener('submit', onSubmit);
-  $('#dMine').addEventListener('close', () => {
-    data = null;
-    stats = null;
-  });
+  $('#dMine').addEventListener('close', () => (data = null));
 }

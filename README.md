@@ -22,9 +22,15 @@ js/
   auth.js             crear cuenta, ingresar, salir y barra de arriba
   sell.js             publicar un artículo
   buy.js              comprar
-  account.js          "Mi cuenta": compras, ventas y publicaciones
-  panel.js            panel del dueño
+  account.js          "Mi cuenta": datos, compras, ventas y publicaciones
   effects.js          cinta de actividad, confeti e inclinación
+admin/                panel del dueño (casildamarket.vercel.app/admin)
+  index.html          estructura y pantalla de acceso
+  admin.css           estilos del panel
+  js/main.js          acceso, navegación y carga de datos
+  js/views.js         secciones: Resumen, Usuarios, Publicaciones, Operaciones, Informes
+  js/chart.js         gráficos
+  js/table.js         tablas ordenables y descarga CSV
 worker/
   wrangler.jsonc      configuración del Worker y la base D1
   migrations/         tablas de la base de datos
@@ -33,7 +39,8 @@ worker/
   src/items.js        publicaciones y fotos
   src/orders.js       compras
   src/favorites.js    favoritos
-  src/stats.js        actividad y estadísticas del dueño
+  src/stats.js        actividad pública (cinta de la página)
+  src/admin.js        datos del panel del dueño (solo ADMIN_EMAIL)
   src/http.js         errores, CORS y respuestas
   src/validate.js     validación de datos
   src/config.js       constantes
@@ -44,7 +51,8 @@ Los archivos de `js/` son módulos de JavaScript, así que la página necesita u
 - Cuentas reales: registro e ingreso, con la contraseña guardada como hash (PBKDF2) y sesiones de 30 días.
 - Publicar con foto, buscar, filtrar, favoritos y quitar publicaciones.
 - Comprar: el artículo queda reservado y comprador y vendedor ven el contacto del otro en "Mi cuenta". El comprador confirma la entrega y cualquiera de los dos puede cancelar.
-- Panel del dueño con ventas, volumen y comisiones. Solo lo ve la cuenta configurada en `ADMIN_EMAIL`.
+- "Mi cuenta" para cada usuario: datos (editar nombre y teléfono, cambiar contraseña), compras, ventas y publicaciones.
+- Panel del dueño en `/admin`: resumen con gráficos, usuarios, publicaciones (con dar de baja), operaciones e informes por mes y categoría, todo descargable en CSV. Solo entra la cuenta configurada en `ADMIN_EMAIL`; la API rechaza a cualquier otra.
 
 ## Falta
 - Cobro online con Mercado Pago, con el 5% descontado automáticamente.

@@ -4,7 +4,8 @@ import { signup, login, logout, me, requireUser, updateProfile, changePassword }
 import { listItems, createItem, deleteItem, image } from './items.js';
 import { buy, myOrders, setOrder } from './orders.js';
 import { favorites, toggleFavorite } from './favorites.js';
-import { activity, stats } from './stats.js';
+import { activity } from './stats.js';
+import { adminOverview, adminUsers, adminItems, adminOrders, adminRemoveItem } from './admin.js';
 
 async function route(req, env) {
   const { pathname } = new URL(req.url);
@@ -30,7 +31,11 @@ async function route(req, env) {
   if (is('GET', 'favorites')) return favorites(req, env);
   if (is('POST', 'favorites', '*')) return toggleFavorite(req, env, p[1]);
   if (is('GET', 'activity')) return activity(env);
-  if (is('GET', 'stats')) return stats(req, env);
+  if (is('GET', 'admin', 'overview')) return adminOverview(req, env);
+  if (is('GET', 'admin', 'users')) return adminUsers(req, env);
+  if (is('GET', 'admin', 'items')) return adminItems(req, env);
+  if (is('GET', 'admin', 'orders')) return adminOrders(req, env);
+  if (is('POST', 'admin', 'items', '*', 'remove')) return adminRemoveItem(req, env, p[2]);
   if (is('GET', 'img', '*')) return image(env, p[1]);
   fail('No encontrado.', 404);
 }

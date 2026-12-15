@@ -68,6 +68,7 @@ function renderNav() {
   $('#bLogin').textContent = user ? 'Salir' : 'Ingresar';
   $('#bSign').hidden = !!user;
   $('#bMine').hidden = !user;
+  $('#bAdmin').hidden = !user?.admin; // solo el dueño ve el acceso al panel
 }
 
 export function initAuth() {

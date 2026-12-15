@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel del dueño · CasildaMarket</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 6h14l10 10-12 12L4 16z' fill='%23151515'/%3E%3Ccircle cx='10' cy='12' r='2.6' fill='%23ffcf33'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<!-- Pantalla de acceso: se muestra si no hay sesión o la cuenta no es la del dueño -->
+<main id="gate" class="gate" hidden>
+  <div class="gate-card">
+    <a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6h14l10 10-12 12L4 16z" fill="currentColor"/><circle cx="10" cy="12" r="2.6" fill="#ffcf33"/></svg><span>Casilda<span class="lite">Market</span></span></a>
+    <div id="gateBody"></div>
+  </div>
+</main>
+
+<!-- Panel -->
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <a class="logo" href="/"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6h14l10 10-12 12L4 16z" fill="currentColor"/><circle cx="10" cy="12" r="2.6" fill="#151515"/></svg><span>Casilda<span class="lite">Market</span></span></a>
+    <p class="side-tag">Panel del dueño</p>
+    <nav class="side-nav" id="nav" aria-label="Secciones del panel"></nav>
+    <div class="side-foot">
+      <span id="adminName"></span>
+      <a href="/">Ver el sitio</a>
+      <button type="button" id="logout">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div>
+        <h1 id="title">Resumen</h1>
+        <p class="sub" id="subtitle"></p>
+      </div>
+      <div class="top-actions">
+        <span class="updated" id="updated"></span>
+        <button type="button" class="btn ghost" id="reload">Actualizar</button>
+      </div>
+    </header>
+    <div id="view" class="view"></div>
+  </main>
+</div>
+
+<div class="tip" id="tip" role="status" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module" src="/admin/js/main.js"></script>
+</body>
+</html>
