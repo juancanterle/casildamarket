@@ -18,6 +18,14 @@ const SECTIONS = [
     sub: 'Cómo viene CasildaMarket de un vistazo.',
   },
   {
+    id: 'denuncias',
+    name: 'Denuncias',
+    needs: ['reports'],
+    count: d => (d.overview?.inbox ? d.overview.inbox.reports + d.overview.inbox.messages : 0),
+    icon: icon('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+    sub: 'Publicaciones denunciadas y mensajes del formulario de contacto.',
+  },
+  {
     id: 'usuarios',
     name: 'Usuarios',
     needs: ['users'],
@@ -56,6 +64,7 @@ const ENDPOINTS = {
   users: '/admin/users',
   items: '/admin/items',
   orders: '/admin/orders',
+  reports: '/admin/reports',
 };
 
 let data = {};

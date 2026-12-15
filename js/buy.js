@@ -4,6 +4,7 @@ import { state, api, refresh } from './store.js';
 import { openAuth } from './auth.js';
 import { openAccount } from './account.js';
 import { confetti } from './effects.js';
+import { openReport } from './report.js';
 
 let current = null;
 
@@ -32,7 +33,7 @@ async function submit(e) {
     await api(`/items/${encodeURIComponent(current.id)}/buy`, { body: {} });
     $('#dBuy').close();
     confetti();
-    toast('¡Listo! El artículo es tuyo. Coordiná con el vendedor.');
+    toast('¡Reservado! Ya podés ver el contacto del vendedor para coordinar.');
     refresh();
     openAccount('compras');
   } catch (err) {
@@ -45,4 +46,8 @@ async function submit(e) {
 
 export function initBuy() {
   $('#fBuy').addEventListener('submit', submit);
+  $('#bReport').addEventListener('click', () => {
+    $('#dBuy').close();
+    if (current) openReport(current);
+  });
 }

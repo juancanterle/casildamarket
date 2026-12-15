@@ -1,4 +1,4 @@
-// Las cinco secciones del panel: Resumen, Usuarios, Publicaciones, Operaciones e Informes.
+// Las secciones del panel: Resumen, Denuncias, Usuarios, Publicaciones, Operaciones e Informes.
 import { money, escapeHtml as esc, toast } from '../../js/utils.js';
 import { FEE } from '../../js/config.js';
 import { ICONS, categoryOf } from '../../js/catalog.js';
@@ -68,7 +68,13 @@ const matches = (q, ...fields) =>
 
 export function resumen(root, { overview: o }) {
   const avg = o.orders.sales ? o.orders.volume / o.orders.sales : 0;
+  const open = (o.inbox?.reports || 0) + (o.inbox?.messages || 0);
   root.innerHTML = `
+    ${
+      open
+        ? `<a class="alert" href="#denuncias"><b>Tenés ${int(open)} ${open === 1 ? 'aviso abierto' : 'avisos abiertos'}</b><span>${int(o.inbox.reports)} ${o.inbox.reports === 1 ? 'denuncia' : 'denuncias'} · ${int(o.inbox.messages)} ${o.inbox.messages === 1 ? 'consulta' : 'consultas'} · Revisar →</span></a>`
+        : ''
+    }
     <div class="kpis">
       ${kpi(`Tu ganancia (${FEE * 100}%)`, money(o.orders.fee), `${money(o.orders.fee30)} en los últimos 30 días`, true)}
       ${kpi('Volumen vendido', money(o.orders.volume), `Ticket promedio ${money(avg)}`)}
@@ -76,7 +82,7 @@ export function resumen(root, { overview: o }) {
       ${kpi('Usuarios', int(o.users.total), `+${int(o.users.last7)} en los últimos 7 días`)}
       ${kpi('Publicaciones activas', int(o.items.active), `${int(o.items.sold)} vendidas · +${int(o.items.last7)} nuevas esta semana`)}
     </div>
-    <p class="note">Mientras no esté conectado Mercado Pago, la comisión se calcula pero no se cobra sola. Los montos no incluyen operaciones canceladas.</p>
+    <p class="note">La comisión es la que correspondería con el 5%: hoy no se cobra, porque el pago se arregla entre las personas. Se va a cobrar cuando se conecte Mercado Pago. Los montos no incluyen operaciones canceladas.</p>
 
     <div class="grid-chart">
       <section class="card">
@@ -183,6 +189,12 @@ export function resumen(root, { overview: o }) {
 const USER_COLUMNS = [
   { key: 'name', label: 'Nombre', render: u => `<strong>${esc(u.name)}</strong>` },
   { key: 'email', label: 'Email', render: u => `<a href="mailto:${esc(u.email)}">${esc(u.email)}</a>` },
+  {
+    key: 'email_verified_at',
+    label: 'Email',
+    value: u => (u.email_verified_at ? 'Confirmado' : 'Sin confirmar'),
+    render: u => badge(u.email_verified_at ? ['Confirmado', 'ok'] : ['Sin confirmar', '']),
+  },
   { key: 'phone', label: 'Teléfono' },
   { key: 'created_at', label: 'Alta', render: u => date(u.created_at), csv: u => isoDate(u.created_at) },
   { key: 'items', label: 'Publicaciones', num: true },
@@ -190,7 +202,40 @@ const USER_COLUMNS = [
   { key: 'sold', label: 'Vendido', num: true, render: u => money(u.sold) },
   { key: 'purchases', label: 'Compras', num: true },
   { key: 'spent', label: 'Gastado', num: true, render: u => money(u.spent) },
+  {
+    key: 'action',
+    label: '',
+    sortable: false,
+    csv: false,
+    render: u =>
+      `<button type="button" class="btn ghost small" data-reset="${esc(u.id)}" title="Para alguien que no puede entrar">Link de contraseña</button>`,
+  },
 ];
+
+// Genera un link para elegir contraseña nueva y lo copia, para mandarlo por WhatsApp.
+async function resetLinkFor(user, button) {
+  if (!confirm(`¿Generar un link para que ${user.name} elija una contraseña nueva?\n\nMandáselo solo a esa persona, por WhatsApp al ${user.phone}. Antes, asegurate de que sea ella quien te lo pide.`))
+    return;
+  button.disabled = true;
+  try {
+    const { link, hours } = await api(`/admin/users/${encodeURIComponent(user.id)}/reset-link`, { body: {} });
+    const text = `Hola ${user.name.split(' ')[0]}, entrá a este link para elegir tu contraseña nueva de CasildaMarket (vence en ${hours} horas): ${link}`;
+    const phone = user.phone.replace(/\D/g, '').replace(/^0/, '');
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(link);
+      copied = true;
+    } catch {}
+    const go = confirm(
+      `${copied ? 'Link copiado.' : 'Link: ' + link}\nVence en ${hours} horas y sirve una sola vez.\n\n¿Abrir WhatsApp para mandárselo?`,
+    );
+    if (go) window.open(`https://wa.me/${phone.startsWith('54') ? phone : '54' + phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    button.disabled = false;
+  }
+}
 
 export function usuarios(root, { users }) {
   root.innerHTML = `
@@ -226,6 +271,10 @@ export function usuarios(root, { users }) {
   root.querySelector('#q').addEventListener('input', update);
   onSeg(root, 'who', v => ((who = v), update()));
   root.querySelector('[data-csv]').addEventListener('click', () => downloadCsv('usuarios', USER_COLUMNS, table.rows()));
+  root.querySelector('#table').addEventListener('click', e => {
+    const b = e.target.closest('[data-reset]');
+    if (b) resetLinkFor(users.find(u => u.id === b.dataset.reset), b);
+  });
   update();
 }
 
@@ -456,4 +505,109 @@ export function informes(root, { overview: o }) {
   root
     .querySelector('[data-csv="categorias"]')
     .addEventListener('click', () => downloadCsv('categorias', catCols, cats.rows()));
+}
+
+/* ================= Denuncias y consultas ================= */
+
+const REPORT_STATUS = {
+  abierta: ['Abierta', 'pend'],
+  resuelta: ['Resuelta', 'ok'],
+  descartada: ['Descartada', ''],
+};
+
+export function denuncias(root, { reports }, reload) {
+  const columns = [
+    { key: 'created_at', label: 'Fecha', render: r => dateTime(r.created_at), csv: r => isoDate(r.created_at) },
+    {
+      key: 'kind',
+      label: 'Tipo',
+      value: r => (r.kind === 'denuncia' ? 'Denuncia' : 'Consulta'),
+      render: r => `<strong>${r.kind === 'denuncia' ? 'Denuncia' : 'Consulta'}</strong><small class="muted" style="display:block">${esc(r.reason_text)}</small>`,
+    },
+    {
+      key: 'details',
+      label: 'Detalle',
+      wrap: true,
+      render: r =>
+        r.kind === 'denuncia'
+          ? `<strong>${esc(r.item_title)}</strong> <span class="muted">· vende ${esc(r.seller)}${r.item_reports > 1 ? ` · ${int(r.item_reports)} denuncias` : ''}${r.item_status === 'deleted' ? ' · ya dada de baja' : ''}</span>${r.details ? `<br>${esc(r.details)}` : ''}`
+          : esc(r.details),
+      csv: r => (r.kind === 'denuncia' ? `${r.item_title}: ${r.details}` : r.details),
+    },
+    {
+      key: 'email',
+      label: 'De',
+      render: r => `${esc(r.name)}<small class="muted" style="display:block"><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></small>`,
+      csv: r => `${r.name} <${r.email}>`,
+    },
+    { key: 'status', label: 'Estado', value: r => REPORT_STATUS[r.status][0], render: r => badge(REPORT_STATUS[r.status]) },
+    {
+      key: 'action',
+      label: '',
+      sortable: false,
+      csv: false,
+      render: r => {
+        if (r.status !== 'abierta') return '';
+        const id = esc(r.id);
+        if (r.kind === 'consulta')
+          return `<div class="acts"><a class="btn ghost small" href="mailto:${esc(r.email)}?subject=${encodeURIComponent('Re: ' + r.reason + ' · CasildaMarket')}">Responder</a><button type="button" class="btn ghost small" data-report="resolve" data-id="${id}">Marcar resuelta</button></div>`;
+        return `<div class="acts">${r.item_status === 'deleted' ? '' : `<button type="button" class="btn danger small" data-report="resolve" data-id="${id}">Dar de baja</button>`}<button type="button" class="btn ghost small" data-report="${r.item_status === 'deleted' ? 'resolve' : 'dismiss'}" data-id="${id}">${r.item_status === 'deleted' ? 'Cerrar' : 'Descartar'}</button></div>`;
+      },
+    },
+  ];
+  const open = reports.filter(r => r.status === 'abierta');
+  root.innerHTML = `
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Buscar por artículo, persona o texto" aria-label="Buscar denuncias y consultas">
+      ${seg(
+        'kind',
+        [
+          { v: 'open', label: 'Abiertas', n: open.length },
+          { v: 'denuncia', label: 'Denuncias', n: reports.filter(r => r.kind === 'denuncia').length },
+          { v: 'consulta', label: 'Consultas', n: reports.filter(r => r.kind === 'consulta').length },
+          { v: 'all', label: 'Todas', n: reports.length },
+        ],
+        'open',
+      )}
+      ${csvButton('denuncias')}
+    </div>
+    <div id="table"></div>
+    <p class="table-foot">"Dar de baja" saca la publicación del sitio y cierra todas sus denuncias. "Descartar" la deja publicada. Las consultas se responden por email.</p>`;
+  let kind = 'open';
+  const table = dataTable(root.querySelector('#table'), {
+    columns,
+    sortKey: 'created_at',
+    empty: 'Nada por acá. ¡Todo en orden!',
+  });
+  const update = () => {
+    const q = root.querySelector('#q').value.trim().toLowerCase();
+    table.update(
+      reports.filter(
+        r =>
+          (kind === 'all' || (kind === 'open' ? r.status === 'abierta' : r.kind === kind)) &&
+          matches(q, r.item_title, r.seller, r.name, r.email, r.details, r.reason_text),
+      ),
+    );
+  };
+  root.querySelector('#q').addEventListener('input', update);
+  onSeg(root, 'kind', v => ((kind = v), update()));
+  root.querySelector('[data-csv]').addEventListener('click', () => downloadCsv('denuncias', columns, table.rows()));
+  root.querySelector('#table').addEventListener('click', async e => {
+    const b = e.target.closest('[data-report]');
+    if (!b) return;
+    const r = reports.find(x => x.id === b.dataset.id);
+    const action = b.dataset.report;
+    if (r.kind === 'denuncia' && action === 'resolve' && r.item_status !== 'deleted' &&
+        !confirm(`¿Dar de baja "${r.item_title}"? Deja de verse en el sitio.`)) return;
+    b.disabled = true;
+    try {
+      await api(`/admin/reports/${encodeURIComponent(r.id)}/${action}`, { body: {} });
+      toast(action === 'dismiss' ? 'Denuncia descartada' : r.kind === 'denuncia' && r.item_status !== 'deleted' ? 'Publicación dada de baja' : 'Listo, cerrada');
+      reload();
+    } catch (err) {
+      toast(err.message);
+      b.disabled = false;
+    }
+  });
+  update();
 }

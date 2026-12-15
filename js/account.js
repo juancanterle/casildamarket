@@ -21,8 +21,17 @@ const empty = text => `<p class="empty">${text}</p>`;
 const stat = (label, value, accent) =>
   `<div class="kpi"><span>${label}</span><b${accent ? ' class="accent"' : ''}>${value}</b></div>`;
 
+const emailBadge = u =>
+  u.verified
+    ? '<span class="badge-ok">Confirmado</span>'
+    : u.mail
+      ? '<span class="badge-warn">Sin confirmar</span>'
+      : '';
+
 const contact = o =>
-  `<span>${esc(o.name)} · <a href="tel:${esc(o.phone.replace(/[^\d+]/g, ''))}">${esc(o.phone)}</a> · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a></span>`;
+  !o.phone
+    ? `<span>${esc(o.name)}</span>`
+    : `<span>${esc(o.name)} · <a href="tel:${esc(o.phone.replace(/[^\d+]/g, ''))}">${esc(o.phone)}</a> · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a></span>`;
 
 /* ---------- secciones ---------- */
 
@@ -32,7 +41,8 @@ function datosView() {
     <form class="acc-form" id="fProfile" novalidate>
       <h4>Tus datos</h4>
       <label>Nombre y apellido<input name="name" value="${esc(u.name)}" autocomplete="name" maxlength="60"></label>
-      <label>Email<input value="${esc(u.email)}" disabled></label>
+      <label><span>Email ${emailBadge(u)}</span><input value="${esc(u.email)}" disabled></label>
+      ${!u.verified && u.mail ? '<p class="note">Te mandamos un link para confirmar tu email. ¿No te llegó? <button type="button" class="linkish" id="accVerify">Mandarlo de nuevo</button></p>' : ''}
       <label>Teléfono o WhatsApp<input name="phone" type="tel" value="${esc(u.phone)}" autocomplete="tel" maxlength="30"></label>
       <p class="note">Tu teléfono y email solo los ve la persona con la que concretás una compra o venta.${u.since ? ` Cuenta creada el ${date(u.since)}.` : ''}</p>
       <p class="err" data-err></p>
@@ -45,7 +55,15 @@ function datosView() {
       <p class="err" data-err></p>
       <div class="row"><button class="btn ghost">Cambiar contraseña</button></div>
     </form>
-    <div class="row"><button type="button" class="btn ghost" id="accLogout">Cerrar sesión</button></div>`;
+    <div class="row"><button type="button" class="btn ghost" id="accLogout">Cerrar sesión</button></div>
+    <form class="acc-form danger-zone" id="fDelete" novalidate>
+      <h4>Eliminar mi cuenta</h4>
+      <p class="note">Borramos tu nombre, email y teléfono, y damos de baja tus publicaciones. Las compras y ventas ya hechas quedan registradas sin tus datos. No se puede deshacer. Antes tenés que cerrar las operaciones pendientes.</p>
+      <label>Tu contraseña, para confirmar<input name="password" type="password" autocomplete="current-password"></label>
+      <p class="err" data-err></p>
+      <div class="row"><button class="btn danger">Eliminar mi cuenta</button></div>
+    </form>
+    <p class="note">¿Querés una copia de tus datos o corregir algo que no podés cambiar acá? <button type="button" class="linkish" data-contact="Mis datos personales">Escribinos</button>. Más información en la <a href="/privacidad/" target="_blank">Política de privacidad</a>.</p>`;
 }
 
 function order(o, side) {
@@ -190,6 +208,18 @@ async function onClick(e) {
     $('#dMine').close();
     return toast('Sesión cerrada');
   }
+  if (t.id === 'accVerify') {
+    t.disabled = true;
+    try {
+      const r = await api('/me/verify', { body: {} });
+      if (r.already) updateUser({ verified: true });
+      toast(r.already ? 'Tu email ya estaba confirmado.' : 'Listo, revisá tu email (y la carpeta de spam).');
+    } catch (err) {
+      toast(err.message);
+    }
+    t.disabled = false;
+    return;
+  }
   if (t.id === 'accSell') {
     $('#dMine').close();
     return $('#bSell').click();
@@ -227,6 +257,13 @@ async function onSubmit(e) {
       updateUser(user);
       toast('Datos guardados');
       render();
+      refresh();
+    } else if (form.id === 'fDelete') {
+      if (!confirm('¿Seguro que querés eliminar tu cuenta? No se puede deshacer.')) return;
+      await api('/me/delete', { body: fields });
+      setSession('', null);
+      $('#dMine').close();
+      toast('Tu cuenta fue eliminada.');
       refresh();
     } else {
       await api('/me/password', { body: fields });
