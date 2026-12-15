@@ -6,6 +6,40 @@ Marketplace de compra y venta entre personas de Casilda y la zona. La plataforma
 - API: https://casildamarket-api.canterlejuan7.workers.dev (Cloudflare Worker en `worker/`).
 - Base de datos: Cloudflare D1 `casildamarket` (usuarios, publicaciones, fotos, compras y favoritos).
 
+## Cómo está organizado
+```
+index.html            estructura de la página
+css/styles.css        estilos
+js/
+  main.js             punto de entrada: arranca todo
+  config.js           dirección de la API y comisión (5%)
+  store.js            estado compartido, sesión y llamadas a la API
+  utils.js            formato de precios, avisos, animación de números
+  catalog.js          categorías e íconos
+  calculator.js       etiqueta de precio y tabla de comisiones
+  listing.js          grilla de artículos, filtros y quitar publicación
+  favorites.js        corazón de favoritos
+  auth.js             crear cuenta, ingresar, salir y barra de arriba
+  sell.js             publicar un artículo
+  buy.js              comprar
+  account.js          "Mi cuenta": compras, ventas y publicaciones
+  panel.js            panel del dueño
+  effects.js          cinta de actividad, confeti e inclinación
+worker/
+  wrangler.jsonc      configuración del Worker y la base D1
+  migrations/         tablas de la base de datos
+  src/index.js        rutas de la API
+  src/auth.js         cuentas, contraseñas y sesiones
+  src/items.js        publicaciones y fotos
+  src/orders.js       compras
+  src/favorites.js    favoritos
+  src/stats.js        actividad y estadísticas del dueño
+  src/http.js         errores, CORS y respuestas
+  src/validate.js     validación de datos
+  src/config.js       constantes
+```
+Los archivos de `js/` son módulos de JavaScript, así que la página necesita un servidor: abrir `index.html` con doble clic no funciona.
+
 ## Qué funciona
 - Cuentas reales: registro e ingreso, con la contraseña guardada como hash (PBKDF2) y sesiones de 30 días.
 - Publicar con foto, buscar, filtrar, favoritos y quitar publicaciones.
